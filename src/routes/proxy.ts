@@ -34,5 +34,12 @@ export function proxyRoutes(): Router {
     pathRewrite: { '^/api/v1/clients': '/api/clients' },
   }));
 
+  // Proxy term-deposits endpoints to Core
+  router.use('/term-deposits', createProxyMiddleware({
+    target: CORE_URL,
+    changeOrigin: true,
+    pathRewrite: { '^/api/v1/term-deposits': '/api/term-deposits' },
+  }));
+
   return router;
 }
