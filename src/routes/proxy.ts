@@ -27,6 +27,14 @@ function coreProxy(route: string): Options {
   };
 }
 
+/**
+ * Public proxy for mortgage simulations (no auth required).
+ * Simulations are calculators — no user data access.
+ */
+export function publicMortgageSimulationProxy() {
+  return createProxyMiddleware(coreProxy('mortgage/simulations'));
+}
+
 export function proxyRoutes(): Router {
   const router = Router();
 

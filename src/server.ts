@@ -3,7 +3,7 @@ import cors from 'cors';
 import { authMiddleware } from './middleware/auth';
 import { apiRateLimiter, authRateLimiter } from './middleware/rateLimiter';
 import { authRoutes } from './routes/auth';
-import { proxyRoutes } from './routes/proxy';
+import { proxyRoutes, publicMortgageSimulationProxy } from './routes/proxy';
 import { openapiRoutes } from './routes/openapi';
 
 const PORT = 4010;
@@ -22,6 +22,9 @@ app.use('/docs', openapiRoutes());
 
 // Auth routes (rate limited, no JWT required)
 app.use('/api/v1/auth', authRateLimiter, authRoutes());
+
+// Public API routes (no JWT — calculators/simulators)
+app.use('/api/v1/mortgage/simulations', apiRateLimiter, publicMortgageSimulationProxy());
 
 // Protected API routes
 app.use('/api/v1', apiRateLimiter, authMiddleware, proxyRoutes());
