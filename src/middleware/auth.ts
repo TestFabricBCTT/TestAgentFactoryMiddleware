@@ -45,3 +45,25 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
 export function generateToken(payload: { sub: string; email: string; roles: string[]; clientId?: string }): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
 }
+
+/**
+ * Verifica se o utilizador tem uma role específica
+ * Usado para validações de permissões (ex: backoffice)
+ */
+export function hasRole(req: AuthRequest, role: string): boolean {
+  return req.user?.roles?.includes(role) || false;
+}
+
+/**
+ * Middleware para validar role 'backoffice'
+ * Usado nas rotas do servidor backoffice (porta 4011)
+ */
+export function backofficeAuthMiddleware(req: AuthRequest, res: Response, next: NextFunction): void {
+  authMiddleware(req, res, () => {
+    if (!hasRole(req, 'backoffice')) {
+      res.status(403).json({ error: 'FORBIDDEN', message: 'Backoffice role required' });
+      return;
+    }
+    next();
+  });
+}
